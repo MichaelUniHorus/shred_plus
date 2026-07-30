@@ -99,14 +99,6 @@ $have_v || shred_args+=("-v")
 $have_n || shred_args+=("-n" "$DEFAULT_PASSES")
 shred_args+=("-f")
 
-# Защита от системных путей.
-case "$target_abs" in
-    /|/root|/home|/usr|/etc|/var|/bin|/sbin|/lib|/lib64|/boot|/dev|/proc|/sys|/run|/tmp|/opt)
-        echo "Ошибка: отказ обрабатывать системный/опасный путь '$target_abs'." >&2
-        exit 1
-        ;;
-esac
-
 # --- Прогресс-бар ---
 draw_bar() {
     local cur="$1" total="$2" file="$3"
