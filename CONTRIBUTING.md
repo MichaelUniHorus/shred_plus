@@ -5,7 +5,11 @@ Thank you for your interest in contributing.
 ## How to Contribute
 
 1. Fork the repository.
-2. Create a feature branch: `git checkout -b feature/my-change`.
+2. Create a branch matching the change type:
+   - `git checkout -b /bugfix/my-change` — bug fixes
+   - `git checkout -b /feature/my-change` — new features
+   - `git checkout -b /docs/my-change` — documentation updates
+   - `git checkout -b /alarm-asap/my-change` — breaking / critical changes
 3. Make your changes.
 4. Run `bash -n shred-dir.sh` to check for syntax errors.
 5. Commit with a clear message.
