@@ -29,6 +29,10 @@ set -euo pipefail
 DEFAULT_PASSES=5
 PROG_NAME="$(basename "$0")"
 
+# Предварительная инициализация, чтобы не падать с set -u при формировании MSG
+target=""
+target_abs=""
+
 # --- Определение языка / Language detection ---
 LANG_CODE="ru"
 case "${LANG:-}${LC_ALL:-}${LC_MESSAGES:-}" in
@@ -272,7 +276,7 @@ if [[ $fail_count -gt 0 ]]; then
     echo ">> ${MSG[errors]} $fail_count" >&2
 fi
 
-# Финальный этап: удалить все вложенные папки.
+# Финальный этап: удалить все вложенные папок.
 IFS=$'\n' read -r -d '' -a sorted_dirs < <(
     find "$target_abs" -mindepth 1 -type d -print0 | sort -rz
 ) || true
