@@ -5,11 +5,27 @@ Thank you for your interest in contributing.
 ## How to Contribute
 
 1. Fork the repository.
-2. Create a branch matching the change type:
-   - `git checkout -b /bugfix/my-change` — bug fixes
-   - `git checkout -b /feature/my-change` — new features
-   - `git checkout -b /docs/my-change` — documentation updates
-   - `git checkout -b /alarm-asap/my-change` — breaking / critical changes
+2. Create a branch matching the change type. Naming options:
+
+   **Option A — auto-numbered (recommended for tracking):**
+   ```sh
+   ./branch-name.sh bugfix
+   # Output: bugfix-042
+   git checkout -b bugfix-042
+   ```
+
+   **Option B — descriptive name:**
+   ```sh
+   git checkout -b bugfix-wrong-time-eta
+   ```
+
+   Prefix reference:
+   | Type | Prefix |
+   |------|--------|
+   | Bug fix | `bugfix` |
+   | New feature | `feature` |
+   | Documentation | `docs` |
+   | Breaking / critical | `alarm-asap` |
 3. Make your changes.
 4. Run `bash -n shred-dir.sh` to check for syntax errors.
 5. Commit with a clear message.
