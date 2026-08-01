@@ -26,6 +26,7 @@ and verbose output.
 - Linux
 - GNU `shred` (часть coreutils / part of coreutils)
 - `bash`
+- `curl` (для автообновления / for self-update)
 
 ## Установка / Installation
 
@@ -37,7 +38,22 @@ sudo mv shred-dir.sh /usr/local/bin/shred-dir
 ## Использование / Usage
 
 ```sh
-shred-dir [ФЛАГИ SHRED / SHRED FLAGS] [--lang ru|en] <каталог / directory>
+shred-dir [ФЛАГИ SHRED / SHRED FLAGS] [--lang ru|en] [--no-update] <каталог / directory>
+```
+
+### Автообновление / Self-update
+
+При каждом запуске скрипт сверяет свою версию с последним релизом на GitHub
+и при необходимости скачивает новую версию, заменяя сам себя, после чего
+перезапускается. Для работы автообновления требуется `curl` и доступ к сети.
+Флаг `--no-update` отключает проверку.
+
+On every launch the script compares its version with the latest GitHub
+release and, if needed, downloads the new version, replaces itself, and
+restarts. Requires `curl` and network access. Use `--no-update` to skip.
+
+```sh
+shred-dir --no-update /home/user/downloads
 ```
 
 ### Язык / Language
@@ -83,6 +99,8 @@ shred-dir -n 10 -s --lang en /home/user/downloads
   Final `rm -rf` step for all subdirectories after overwriting.
 - Двуязычный вывод (русский / английский).
   Bilingual output (Russian / English).
+- Автообновление с GitHub при каждом запуске.
+  Self-update from GitHub on every launch.
 - Целевой каталог остаётся пустым.
   Target directory remains empty.
 

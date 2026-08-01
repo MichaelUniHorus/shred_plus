@@ -16,6 +16,12 @@
 # Прогресс-бар выводится в терминал автоматически.
 # Progress bar is shown in the terminal automatically.
 #
+# Автообновление: при запуске сверяет версию с последним релизом на GitHub
+# и обновляется при необходимости. Флаг --no-update отключает проверку.
+#
+# Self-update: on launch compares version with the latest GitHub release
+# and updates itself if needed. Use --no-update to skip the check.
+#
 # Язык определяется по переменной LANG или флагу --lang (ru|en).
 # Language is detected from the LANG variable or the --lang flag (ru|en).
 #
@@ -23,15 +29,50 @@
 #   shred-dir /home/downloads
 #   shred-dir -n 3 /home/downloads
 #   shred-dir -n 10 -s --lang en /home/downloads
+#   shred-dir --no-update /home/downloads
 
 set -euo pipefail
 
 DEFAULT_PASSES=5
 PROG_NAME="$(basename "$0")"
+SELF_PATH="$(readlink -f "$0" 2>/dev/null || echo "$0")"
+VERSION="1.0.0"
+GITHUB_REPO="MichaelUniHorus/shred_plus"
+# Флаг отключения автообновления: --no-update
+AUTO_UPDATE=true
 
 # Предварительная инициализация, чтобы не падать с set -u при формировании MSG
 target=""
 target_abs=""
+
+# --- Автообновление / Self-update ---
+check_update() {
+    command -v curl >/dev/null 2>&1 || return 0
+    local api_url="https://api.github.com/repos/$GITHUB_REPO/releases/latest"
+    local latest_tag asset_url
+    latest_tag="$(curl -fsSL --max-time 5 "$api_url" 2>/dev/null \
+        | grep -m1 '"tag_name"' | sed -E 's/.*"v?([^"]+)".*/\1/' || true)"
+    [[ -z "$latest_tag" ]] && return 0
+    # Сравнение версий: если latest != VERSION — обновляемся.
+    [[ "$latest_tag" == "$VERSION" ]] && return 0
+
+    # Ссылка на ассет shred-dir.sh из релиза.
+    asset_url="https://github.com/$GITHUB_REPO/releases/download/v${latest_tag}/shred-dir.sh"
+    local tmp_file
+    tmp_file="$(mktemp)"
+    if curl -fsSL --max-time 30 "$asset_url" -o "$tmp_file" 2>/dev/null; then
+        # Проверка, что скачанный файл — действительно bash-скрипт.
+        if head -c 20 "$tmp_file" | grep -q '#!'; then
+            chmod +x "$tmp_file"
+            if cp "$tmp_file" "$SELF_PATH" 2>/dev/null; then
+                rm -f "$tmp_file"
+                echo ">> Updated: v$VERSION -> v$latest_tag. Restarting..."
+                exec "$SELF_PATH" "$@"
+            fi
+        fi
+    fi
+    rm -f "$tmp_file" 2>/dev/null || true
+}
 
 # --- Определение языка / Language detection ---
 LANG_CODE="ru"
@@ -121,11 +162,25 @@ EOF
 shred_args=()
 target=""
 
+# Проверяем --no-update до основного парсинга.
+for arg in "$@"; do
+    case "$arg" in
+        --no-update) AUTO_UPDATE=false ;;
+    esac
+done
+
+if $AUTO_UPDATE; then
+    check_update
+fi
+
 for arg in "$@"; do
     case "$arg" in
         -h|--help)
             usage
             exit 0
+            ;;
+        --no-update)
+            : # уже обработан выше
             ;;
         --lang)
             # значение берётся из следующего аргумента
