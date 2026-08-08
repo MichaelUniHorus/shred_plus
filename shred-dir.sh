@@ -104,7 +104,7 @@ Examples:
   $PROG_NAME -n 3 /home/downloads
   $PROG_NAME -n 10 -s --lang en /home/downloads"
             MSG[no_target]="Error: target directory not specified."
-            MSG[bad_dir]="Error: directory '$target' does not exist or is inaccessible."
+            MSG[bad_dir]="Error: directory does not exist or is inaccessible."
             MSG[not_dir]="Error: '$target_abs' is not a directory."
             MSG[found]="Files found:"
             MSG[no_files]="No files to overwrite."
@@ -135,7 +135,7 @@ Examples:
   $PROG_NAME -n 3 /home/downloads
   $PROG_NAME -n 10 -s --lang en /home/downloads"
             MSG[no_target]="Ошибка: не указан целевой каталог."
-            MSG[bad_dir]="Ошибка: каталог '$target' не существует или недоступен."
+            MSG[bad_dir]="Ошибка: каталог не существует или недоступен."
             MSG[not_dir]="Ошибка: '$target_abs' не является каталогом."
             MSG[found]="Найдено файлов:"
             MSG[no_files]="Файлов для перезаписи нет."
@@ -227,6 +227,13 @@ done
 shred_args=("${new_shred_args[@]+"${new_shred_args[@]}"}")
 
 if [[ -z "$target" ]]; then
+    echo "${MSG[no_target]}" >&2
+    usage
+    exit 1
+fi
+
+# Проверка, что target не только пробелы или спецсимволы
+if [[ ! "$target" =~ [^[:space:]] ]]; then
     echo "${MSG[no_target]}" >&2
     usage
     exit 1
